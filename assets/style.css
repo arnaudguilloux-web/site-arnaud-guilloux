@@ -196,7 +196,11 @@ h1 { font-weight: 700; font-size: clamp(2rem, 4.2vw, 2.875rem); line-height: 1.0
 .tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
 .tp-points { margin-block: 24px 28px; border-top: 1px solid var(--line); }
 .tp-points li { padding-block: 13px; border-bottom: 1px solid var(--line); color: var(--text-2); }
-.tp-logo { display: block; width: min(100%, 300px); height: auto; margin: 0 auto clamp(16px, 2vw, 24px); }
+/* Titre à gauche, logo TrainingPeaks à droite, centré sur la colonne de la capture */
+.tp-head { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; margin-bottom: clamp(28px, 4vw, 48px); }
+.tp-head .big { margin-bottom: 0; }
+.tp-logo { display: block; justify-self: center; width: min(100%, 320px); height: auto; }
+@media (max-width: 760px) { .tp-head { grid-template-columns: 1fr; gap: 20px; } .tp-logo { justify-self: start; width: min(100%, 240px); } }
 .tp-shot { display: block; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; box-shadow: 0 18px 40px rgba(15, 27, 36, .10); background: var(--soft); }
 .tp-shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
 .pmc-fig { margin-top: clamp(36px, 5vw, 64px); padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--canvas); }
