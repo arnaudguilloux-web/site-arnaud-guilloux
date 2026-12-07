@@ -153,7 +153,7 @@ $settings = ($c['settings'] ?? []);
 $legal = 'Éditeur : Arnaud Guilloux, Saint-Renan (29). Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix.';
 $tokenMail = ($user === null && $token !== '') ? dash_token_mail($token) : null;
 $first = isset($_GET['first']);
-$v = '2';   /* version des fichiers de assets/dash/ (cache) */
+$v = '3';   /* version des fichiers de assets/dash/ (cache) */
 ?>
 <!doctype html>
 <html lang="fr">

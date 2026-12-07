@@ -196,10 +196,13 @@ function dash_dataset(string $id, array $user, int $a): ?array
         $a = (int) $user['a'];
     }
     if (in_array($id, DASH_COACH, true)) {
-        if (!$coach) {
-            return [];
-        }
         $p = dash_read('prefs.json');
+        if (!$coach) {
+            /* Un athlète ne voit ni les réglages ni les liens Claude du coach :
+               seul son logo WhatsApp, qui ouvre une conversation avec le numéro du coach. */
+            $wa = (string) (($p['coach'] ?? [])['wa'] ?? '');
+            return ($id === 'prefs' && $wa !== '') ? [['id' => (string) $a, 'hidden' => false, 'wa' => $wa, 'cl' => '']] : [];
+        }
         $rows = [];
         foreach ((array) ($p[$id === 'prefs' ? 'athletes' : $id] ?? []) as $key => $doc) {
             if (is_array($doc)) {

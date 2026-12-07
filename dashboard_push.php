@@ -51,6 +51,32 @@ if (preg_match('/^(' . implode('|', $json) . ')\.json$/', $name)) {
         $fail(400, 'JSON invalide');
     }
     $dest = DASH_DIR . '/prefs.json';
+} elseif ($name === 'prefs_patch.json') {
+    /* Compléments du coach envoyés par la collecte : son numéro WhatsApp (pour les athlètes) et les liens
+       des conversations Claude. Fusionnés champ par champ, sans toucher au reste des réglages. */
+    $in = json_decode((string) file_get_contents((string) $file['tmp_name']), true);
+    if (!is_array($in)) {
+        $fail(400, 'JSON invalide');
+    }
+    $p = dash_read('prefs.json');
+    $wa = preg_replace('/[^\d+]/', '', (string) (($in['coach'] ?? [])['wa'] ?? ''));
+    if ($wa !== '') {
+        $p['coach']['wa'] = $wa;
+    }
+    $n = 0;
+    foreach ((array) ($in['cl'] ?? []) as $aid => $url) {
+        $url = trim((string) $url);
+        if (preg_match('/^\d{1,12}$/', (string) $aid) && ($url === '' || preg_match('#^https://claude\.ai/\S{1,280}$#', $url))) {
+            $p['athletes'][(string) $aid] = ($p['athletes'][(string) $aid] ?? ['hidden' => false, 'wa' => '']);
+            $p['athletes'][(string) $aid]['cl'] = $url;
+            $n++;
+        }
+    }
+    if (!dash_write('prefs.json', $p)) {
+        $fail(500, 'écriture impossible');
+    }
+    echo json_encode(['ok' => true, 'name' => $name, 'links' => $n]);
+    exit;
 } elseif ($name === 'daily.csv') {
     $dest = DASH_STORE . '/daily.csv';
 } elseif (preg_match('/^photo_(\d{1,12})\.jpg$/', $name, $m)) {

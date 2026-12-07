@@ -1,6 +1,5 @@
 (function () {
   const A = window.AD, h = A.h;
-  if (new Date().getDay() === 1) dash.setParams({sem: "prev"});
 
   const go = (view) => { dash.setParams(view === "accueil" ? {view, athlete: ""} : {view}); dash.setLink(view); window.scrollTo(0, 0); };
   document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => go(b.dataset.nav)));
