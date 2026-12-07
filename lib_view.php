@@ -333,7 +333,13 @@ function site_header(string $lang, array $home, array $self, array $c, string $c
         $dest = $onHome ? $home[$code] : $self[$code];
         $h .= '<a href="' . e($dest) . '" hreflang="' . $code . '" lang="' . $code . '"' . ($lang === $code ? ' aria-current="true"' : '') . '>' . $txt . '</a>';
     }
-    $h .= '</div></div></header>';
+    $h .= '</div>';
+    /* Tableau de bord athlètes (accès par mot de passe) : pictogramme discret après FR / EN. */
+    $dashLabel = $en ? 'Athlete dashboard (private access)' : 'Tableau de bord athlètes (accès réservé)';
+    $h .= '<a class="dash-link' . ($current === 'dashboard' ? ' on' : '') . '" href="' . e($base . 'dashboard.php') . '" title="' . e($dashLabel) . '" aria-label="' . e($dashLabel) . '" rel="nofollow"'
+        . ' style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:6px;color:' . ($current === 'dashboard' ? 'var(--accent)' : 'var(--text-2)') . ';opacity:' . ($current === 'dashboard' ? '1' : '.7') . '">'
+        . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></a>';
+    $h .= '</div></header>';
     $h .= '<script src="' . e($base) . 'assets/nav.js?v=5" defer></script>';
     return $h;
 }

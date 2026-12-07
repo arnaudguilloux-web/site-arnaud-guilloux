@@ -5,6 +5,8 @@ data/content.json.tmp
 data/content.bak.json
 data/admin.php
 data/throttle.json
+# Tableau de bord athlètes : comptes, mots de passe et données TrainingPeaks reçues de la collecte.
+data/dash/
 
 # Photos téléversées depuis le back office (galerie) : vivent sur le serveur.
 assets/gallery/

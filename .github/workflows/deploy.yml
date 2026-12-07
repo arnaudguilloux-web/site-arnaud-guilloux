@@ -47,3 +47,4 @@ jobs:
             data/content.bak.json
             data/admin.php
             data/throttle.json
+            data/dash/**

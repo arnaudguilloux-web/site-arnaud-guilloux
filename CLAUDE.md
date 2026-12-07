@@ -22,6 +22,14 @@ Pas de tests ni de linter. Vérifier avec `php -l <fichier>` puis en ouvrant les
 - `admin/index.php` : back office mobile, un seul fichier, styles en ligne. Les rubriques éditables sont décrites dans le tableau `$SCHEMA` (ajouter un champ = l'ajouter là ; ajouter une rubrique = aussi l'ajouter à `$GROUPS` pour l'onglet).
 - `assets/` : `style.css` (variables dans `:root`), JS vanilla (`nav.js`, `carousel.js`, `hero.js`, `lightbox.js`, `contact.js`), `img/` et `img/partners/`.
 
+## Tableau de bord athlètes (`dashboard.php`)
+
+- Accès par mot de passe, lien = pictogramme après FR / EN dans `site_header`. Français seul. Coach : tous les athlètes ; athlète : sa fiche seulement (filtré côté serveur dans `dash_dataset`).
+- `lib_dash.php` : comptes, session `ag_dash`, liens de création de mot de passe (e-mail = celui du compte TrainingPeaks, liste dans `data/dash/store/accounts.json`), lecture des données, réglages du coach. `dashboard_push.php` reçoit les fichiers de la collecte (jeton dont l'empreinte est dans `data/dash.config.php`).
+- `data/dash/` (données, mots de passe hachés, réglages) n'est jamais versionné ni déployé.
+- `assets/dash/` : `lib.js`, `home.js`, `fiche.js`, `view.html` et `dash.css` sont repris de la page Claude d'origine (ne pas les réécrire à la main : les régénérer depuis la page) ; `shim.js` remplace le moteur de cette page (`dash.*`, `claude.use("db")`). Après modification, incrémenter `$v` dans `dashboard.php`.
+- La collecte vit hors du dépôt (`../athletes-dashboard` : `collect.py` puis `push_site.py`).
+
 ## Contenu et données
 
 - `data/content.default.json` est versionné ; `data/content.json` (écrit par le back office) ne l'est pas et **prime** sur le défaut rubrique par rubrique. Modifier le défaut ne change donc pas une rubrique déjà enregistrée en ligne.
