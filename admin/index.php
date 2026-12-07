@@ -49,13 +49,14 @@ $SCHEMA = [
     ]],
     'story' => ['label' => 'Mon histoire', 'type' => 'list', 'title' => 'title_fr', 'sub' => 'year',
         'add' => '+ Ajouter une étape',
-        'help' => 'Les étapes de la section « Mon histoire », affichées sous les chiffres de l\'accueil, dans l\'ordre de cette liste. Les 4 premières sont visibles, les suivantes se déplient avec « Lire la suite ». Sans aucune étape, la section et son entrée de menu disparaissent.',
+        'help' => 'Les étapes de la section « Mon histoire », affichées sous les chiffres de l\'accueil, dans l\'ordre de cette liste. Une étape par année : le texte ne parle que de cette année-là. Chaque étape peut avoir une photo. Les 4 premières sont visibles, les suivantes se déplient avec « Lire la suite ». Sans aucune étape, la section et son entrée de menu disparaissent.',
         'fields' => [
         'year'     => ['Année ou période (ex. 2012 ou 2016–2021)', 'text'],
         'title_fr' => ['Titre (FR)', 'text'],
         'title_en' => ['Titre (EN)', 'text'],
         'text_fr'  => ['Texte (FR)', 'textarea'],
         'text_en'  => ['Texte (EN)', 'textarea'],
+        'image'    => ['Photo de l\'étape (facultative ; JPEG, PNG ou WebP)', 'image'],
     ]],
     'results' => ['label' => 'Palmarès', 'type' => 'list', 'title' => 'race', 'sub' => 'date', 'sub2' => 'year', 'eye' => true,
         'add' => '+ Ajouter une course',
@@ -474,8 +475,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
 
         if (save_content($content)) {
-            if ($key === 'gallery') {
-                gallery_cleanup($rows);
+            if ($key === 'gallery' || $key === 'story') {
+                /* Les photos envoyées vivent toutes dans assets/gallery/ : on ne supprime que celles
+                   qui ne servent plus ni à la galerie ni à « Mon histoire ». */
+                gallery_cleanup(array_merge(
+                    is_array($content['gallery'] ?? null) ? $content['gallery'] : [],
+                    is_array($content['story'] ?? null) ? $content['story'] : []
+                ));
             }
             $extra = '';
             if (!empty($uploadErrors)) {

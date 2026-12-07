@@ -1,0 +1,155 @@
+<div class="ad">
+  <div class="ad-head">
+    <h1 class="ad-title" id="titre">Tableau de bord athlètes</h1>
+    <p class="ad-lead" id="resume"><b data-draw="n-athletes" data-source="athletes">—</b> athlètes suivis, <b data-draw="n-retest" data-source="athletes">—</b> avec une donnée à remettre en question, <b data-draw="n-alertes" data-source="alerts">—</b> alertes prioritaires.</p>
+  </div>
+
+  <section data-view="accueil" id="accueil">
+    <div class="ad-card" id="a-signaler">
+      <h2 class="ad-h2">À signaler</h2>
+      <div class="ad-alerts" data-draw="signaler" data-source="alerts dates">—</div>
+    </div>
+    <div id="a-athletes">
+      <div class="ad-bar">
+        <h2 class="ad-h2">Athlètes</h2>
+        <div class="ad-controls">
+          <select class="dash-select" data-param="sem" aria-label="Semaine affichée"><option value="cur">Semaine en cours</option><option value="prev">Semaine dernière</option></select>
+          <select class="dash-select" data-param="tri" aria-label="Tri"><option value="nom">Tri par nom</option><option value="exec">Exécution la plus faible d'abord</option><option value="course">Course la plus proche d'abord</option><option value="conf">Confiance la plus faible d'abord</option></select>
+        </div>
+      </div>
+      <div class="ad-listhead" aria-hidden="true"><span>Athlète</span><span>Exécution de la semaine</span><span>Réalisé / programmé</span><span>Forme</span><span>Confiance des données</span><span>Prochain objectif</span><span>Liens</span></div>
+      <div class="ad-list" data-draw="liste" data-source="athletes days prefs">—</div>
+      <p class="ad-note">Indice d'exécution global, sur 100. Pour 60 % : le respect de chaque séance programmée, en durée, en charge (TSS) et en distance (100 = conforme, séance manquée = 0, trop en faire pénalise autant que pas assez). Pour 40 % : le volume total de la semaine, en heures et en TSS, séances non prévues comprises, comparé au total prévu. La ligne montre l'indice cumulé jour après jour, la note en bout de ligne est celle du dernier jour. La séance du jour ne compte qu'une fois faite. Vert à partir de 90, orange à partir de 70, rouge en dessous.</p>
+    </div>
+    <div class="ad-card" id="a-courses">
+      <h2 class="ad-h2">Prochaines courses</h2>
+      <div class="ad-scroll"><table class="ad-table" data-source="events merges"><thead><tr><th>Date</th><th>Compte à rebours</th><th>Course</th><th>Athlètes et priorité</th></tr></thead><tbody data-draw="courses-accueil"></tbody></table></div>
+      <p class="ad-unsaved" hidden>L'enregistrement n'a pas abouti. Réessayez.</p>
+      <div class="ad-merges" data-draw="fusions" data-source="events merges"></div>
+      <p class="ad-note">Les courses de même date et de même nom sont regroupées d'office. Quand des courses ont lieu au même endroit à la même date sous des titres différents, la fusion vous est proposée avec la distance de chaque athlète (lue dans son titre quand il la donne, à compléter sinon) : les athlètes sont alors regroupés par distance sous un titre commun. Une fusion ne change que cette page ; l'uniformisation des titres dans TrainingPeaks se fait ensuite à votre demande. Le nom d'une course est cliquable quand sa page officielle (site de l'épreuve ou, à défaut, page d'inscription) a été retrouvée.</p>
+    </div>
+  </section>
+
+  <section data-view="fiche" id="fiche" hidden>
+    <div class="ad-bar">
+      <div class="ad-controls">
+        <select class="dash-select" data-draw="fiche-select" data-source="athletes" aria-label="Athlète"></select>
+        <select class="dash-select" data-param="per" aria-label="Période des courbes"><option value="90">90 jours</option><option value="180">6 mois</option><option value="365">12 mois</option></select>
+      </div>
+      <div class="ad-links ad-controls" data-draw="fiche-liens" data-source="athletes prefs">—</div>
+    </div>
+    <div id="f-identite">
+      <h2 class="ad-title" data-draw="fiche-nom" data-source="athletes">—</h2>
+      <p class="ad-lead" data-draw="fiche-meta" data-source="athletes">—</p>
+      <div class="ad-chips" data-draw="fiche-capteurs" data-source="athletes">—</div>
+    </div>
+    <div class="ad-tiles" id="f-tuiles" data-draw="tuiles" data-source="athletes">—</div>
+
+    <div id="f-courses">
+      <h3 class="ad-h2">Prochaines courses</h3>
+      <div class="ad-races" data-draw="fiche-courses" data-source="events">—</div>
+    </div>
+
+    <div class="ad-card" id="f-confiance">
+      <h3 class="ad-h2">Fiabilité des données physiologiques</h3>
+      <div class="ad-scroll"><table class="ad-table" data-source="confidence"><thead><tr><th>Donnée</th><th>Valeur enregistrée</th><th>Estimation 90 jours</th><th>Écart</th><th>Dernier effort proche (information)</th><th>Confiance</th><th>Lecture</th></tr></thead><tbody data-draw="confiance"></tbody></table></div>
+      <p class="ad-note">Une donnée n'est jamais remise en question pour son ancienneté : seulement quand l'entraînement la contredit. Trois signaux, la confiance retient le plus défavorable. Efforts : les meilleurs efforts des 90 derniers jours dépassent la valeur enregistrée (elle est alors probablement trop basse). Séances : sur les 6 dernières semaines, les séances du sport faites dans la durée prévue sont réalisées régulièrement plus fort que prévu (valeur probablement trop basse) ou moins fort (valeur probablement trop haute) ; il faut au moins 4 séances, un écart médian d'au moins 4 % et 60 % des séances du même côté. Sous 50 %, la donnée est à remettre en question au regard de l'ensemble de la préparation (test VO2 Master, Tymewear ou test de terrain, au choix). « Non vérifiable » signifie que rien dans l'entraînement récent ne permet de trancher : ce n'est pas une demande de test. Ventilation (athlètes équipés Tymewear) : la fréquence respiratoire à intensité égale (minutes stables, par palier de 20 W à vélo et de 0,2 m/s à pied) est comparée entre les 6 dernières semaines et les 6 précédentes ; respirer au moins 5 % moins vite au même effort signale une adaptation positive (valeur probablement trop basse), respirer plus vite une régression ou de la fatigue (valeur possiblement trop haute). Il faut au moins 2 paliers communs et 20 minutes comparées. Le débit ventilatoire (VE) du Tymewear est en unités relatives, il n'est donc lu qu'en complément ; SV1 et SV2 ne sont pas recalculés par la page. Puissance seuil en course à pied : elle est reliée à l'allure seuil. La page établit, sur les sorties des 90 derniers jours qui ont allure et puissance (20 minutes au moins), la puissance développée à chaque allure, puis en déduit la puissance attendue à l'allure seuil. L'allure est toujours corrigée du dénivelé (allure équivalente à plat calculée par TrainingPeaks, avec la puissance normalisée en regard). Si aucune puissance seuil n'est enregistrée, cette valeur déduite est proposée dans la colonne « Estimation » ; si une valeur est enregistrée et s'en écarte de 5 % ou plus, c'est un simple signalement, repris dans « À signaler » : il ne change ni l'indice de confiance ni le statut de la donnée. Limites : moyennes de sorties entières, vent non corrigé, et la puissance dépend du capteur (un Stryd et une montre ne donnent pas les mêmes watts). Quand la montre prend le Stryd comme source de vitesse, l'allure du fichier est déjà celle du Stryd ; sinon c'est celle du GPS, le fichier ne contenant pas les deux. La FC max ne se teste pas : c'est un indicateur, simplement signalé « à mettre à jour » quand une fréquence plus haute a été observée, et elle ne compte pas dans l'indice de confiance. Le poids n'entre pas dans cet indice et n'est jamais demandé en test.</p>
+    </div>
+
+    <div id="f-profil">
+      <h3 class="ad-h2">Tendances du profil</h3>
+      <div class="ad-grid" data-draw="profil" data-source="profile">—</div>
+      <p class="ad-note">Meilleur effort des 6 dernières semaines comparé aux 6 semaines précédentes. Hors période de tests ou de courses, un recul traduit souvent l'absence d'effort maximal plutôt qu'une perte de niveau : l'efficacité aérobie (puissance ou vitesse par battement sur les séances d'endurance) y est moins sensible. La phase affichée sous le nom est estimée d'après la date de l'objectif A.</p>
+      <h4 class="ad-h3">Évolution de chaque qualité, en pourcentage de son meilleur niveau sur la période</h4>
+      <div class="ad-grid" data-draw="profil-courbes" data-source="trends">—</div>
+      <h4 class="ad-h3">Répartition de l'intensité par semaine, d'après la fréquence cardiaque</h4>
+      <div class="ad-card"><div class="ad-chart" data-draw="intensite" data-source="intensity">—</div></div>
+    </div>
+
+    <div class="ad-card" id="f-charge">
+      <div class="ad-card-h">
+        <h3 class="ad-h2">Charge par semaine, programmée et réalisée</h3>
+        <div class="ad-controls">
+          <select class="dash-select" data-param="unite" aria-label="Unité"><option value="tss">TSS</option><option value="h">Heures</option></select>
+          <select class="dash-select" data-param="sport" aria-label="Sport"><option value="all">Tous sports</option><option value="swim">Natation</option><option value="bike">Vélo</option><option value="run">Course à pied</option><option value="other">Autres</option></select>
+        </div>
+      </div>
+      <div class="ad-chart" data-draw="charge" data-source="weeks">—</div>
+    </div>
+
+    <div class="ad-card" id="f-forme">
+      <h3 class="ad-h2">Charge, fatigue et forme</h3>
+      <div class="ad-chart" data-draw="forme" data-source="daily">—</div>
+    </div>
+
+    <div id="f-metriques">
+      <h3 class="ad-h2">Poids et données des capteurs</h3>
+      <div data-draw="cycle" data-source="daily"></div>
+      <div class="ad-grid" data-draw="metriques" data-source="daily">—</div>
+    </div>
+
+    <div id="f-records">
+      <h3 class="ad-h2">Records</h3>
+      <p class="ad-note">Cliquez sur un point d'une courbe ou sur un temps d'un tableau pour ouvrir le calendrier TrainingPeaks de l'athlète au jour du record.</p>
+      <div class="ad-grid">
+        <div class="ad-card" id="f-rec-natation">
+          <div class="ad-card-h"><h4 class="ad-h4">Natation : allure selon la durée</h4><select class="dash-select" data-param="env" aria-label="Bassin ou eau libre"><option value="pool">Piscine</option><option value="open">Eau libre</option></select></div>
+          <div class="ad-chart" data-draw="rec-swim" data-source="records">—</div>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Distance</th><th>All time</th><th>12 mois</th><th>90 jours</th></tr></thead><tbody data-draw="rec-swim-t"></tbody></table></div>
+          <p class="ad-note">Allure en minutes par 100 m. Les temps par distance sont calculés à partir du fichier de chaque séance : en piscine, meilleur enchaînement de longueurs, pauses au mur comprises (une série de 4 × 100 m compte donc pour un 400 m avec ses récupérations) ; en eau libre, à partir de la distance GPS, dès 400 m seulement car le GPS est trop imprécis en dessous. Palmes, plaquettes et pull-buoy ne sont pas distingués. Un temps isolé plus de 8 % devant les suivants est écarté (erreur de comptage des longueurs). En natation, All time couvre l'historique chargé (12 mois).</p>
+        </div>
+        <div class="ad-card" id="f-rec-velo">
+          <h4 class="ad-h4">Vélo : puissance selon la durée</h4>
+          <div class="ad-chart" data-draw="rec-bike" data-source="records">—</div>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Effort</th><th>All time</th><th>12 mois</th><th>90 jours</th></tr></thead><tbody data-draw="rec-bike-t"></tbody></table></div>
+          <p class="ad-note">Puissance en watts, meilleure moyenne tenue sur chaque durée, tous types de sortie confondus (route, home trainer, VTT, course).</p>
+        </div>
+        <div class="ad-card" id="f-rec-course">
+          <div class="ad-card-h"><h4 class="ad-h4">Course à pied : records selon le temps</h4><select class="dash-select" data-param="runy" aria-label="Allure ou puissance"><option value="pace">Allure</option><option value="pw">Puissance</option></select></div>
+          <div class="ad-chart" data-draw="rec-run" data-source="records">—</div>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Distance</th><th>All time</th><th>12 mois</th><th>90 jours</th></tr></thead><tbody data-draw="rec-run-t"></tbody></table></div>
+          <p class="ad-note">Allure en minutes par kilomètre, placée au temps du record sur chaque distance.</p>
+          <h4 class="ad-h3">VDOT par distance</h4>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Distance</th><th>All time</th><th>12 mois</th><th>90 jours</th></tr></thead><tbody data-draw="rec-vdot-t"></tbody></table></div>
+          <p class="ad-note">VDOT de Daniels calculé sur le meilleur temps de chaque distance (temps entre parenthèses). Un VDOT qui se maintient du 5 km au semi ou au marathon signe une bonne durabilité ; s'il chute sur le long, c'est l'endurance spécifique qui limite. Hors compétition, les distances longues sont rarement courues à fond : le VDOT y est alors sous-estimé.</p>
+        </div>
+        <div class="ad-card" id="f-rec-cda">
+          <h4 class="ad-h4">Vélo : CdA mesuré en course</h4>
+          <p class="ad-lead" data-draw="rec-cda-resume" data-source="records">—</p>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Date</th><th>Course</th><th>Distance</th><th>Vitesse</th><th>Puissance</th><th>CdA (m²)</th><th>W / CdA</th><th>Masse et température</th></tr></thead><tbody data-draw="rec-cda"></tbody></table></div>
+          <p class="ad-note">Calculé uniquement sur la partie vélo des courses inscrites dans TrainingPeaks, par bilan d'énergie sur tout le parcours : énergie fournie aux pédales, moins le dénivelé, le roulement et la variation de vitesse, le reste étant attribué à l'air. Hypothèses : masse = poids de l'athlète le plus proche de la course + 9,5 kg (vélo et équipement), coefficient de roulement 0,004, rendement de transmission 97,5 %, densité de l'air d'après l'altitude et la température du compteur. Le vent n'est pas connu : sur un parcours en boucle il se compense en partie, sur un parcours en ligne il peut fausser la valeur. Les freinages et le drafting ne sont pas isolés (un parcours technique gonfle le CdA, un peloton le réduit). Les courses à moins de 30 km/h de moyenne sont écartées. À lire comme une tendance d'une course à l'autre plus que comme une valeur de soufflerie.</p>
+        </div>
+        <div class="ad-card" id="f-rec-durab">
+          <h4 class="ad-h4">Durabilité</h4>
+          <div class="ad-scroll"><table class="ad-table" data-source="records"><thead><tr><th>Sport</th><th>All time</th><th>12 mois</th><th>90 jours</th></tr></thead><tbody data-draw="rec-durab"></tbody></table></div>
+          <p class="ad-note">Course à pied : meilleur VDOT sur 15 km et plus, divisé par le meilleur VDOT sur 5 km et moins. Vélo : puissance sur 90 minutes divisée par la puissance sur 20 minutes. Plus le pourcentage est haut, mieux l'athlète conserve son niveau quand l'effort dure. La valeur dépend des efforts réellement produits sur la période : sans effort long soutenu, elle sous-estime l'athlète.</p>
+        </div>
+        <div class="ad-card" id="f-rec-fc">
+          <div class="ad-card-h"><h4 class="ad-h4">Fréquence cardiaque selon la durée, trois sports</h4><select class="dash-select" data-param="hrwin" aria-label="Période des records"><option value="All time">All time</option><option value="12 mois">12 mois</option><option value="90 j">90 jours</option></select></div>
+          <div class="ad-chart" data-draw="rec-hr" data-source="records">—</div>
+          <p class="ad-note">Fréquence cardiaque moyenne la plus haute tenue sur chaque durée, en battements par minute.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="gerer" id="gerer" hidden>
+    <div class="ad-card" id="g-athletes">
+      <h2 class="ad-h2">Athlètes affichés</h2>
+      <p class="ad-note">La liste vient de votre compte coach TrainingPeaks : un nouvel athlète relié à votre compte apparaît ici à la mise à jour suivante. Décochez un athlète pour le retirer de l'accueil sans rien supprimer. Le numéro WhatsApp (ou un lien de conversation) ajoute le lien vers votre discussion. Collez dans « Conversation Claude » l'adresse de la conversation de l'athlète sur claude.ai (la même adresse peut servir à deux athlètes d'un binôme) : son logo s'ajoute aux liens. Les athlètes du groupe TrainingPeaks « ZZ-OFF » sont ignorés. La colonne « Capteurs » liste ce que l'athlète fait réellement remonter : capteurs repérés dans les fichiers des 90 derniers jours (puissance, cardio, Stryd, Tymewear, CORE température, SmO2) et mesures qu'il cite dans ses commentaires sur 90 jours (lactate, VO2 Master).</p>
+      <p class="ad-unsaved" hidden>L'enregistrement n'a pas abouti. Réessayez.</p>
+      <div class="ad-scroll"><table class="ad-table" data-source="athletes prefs"><thead><tr><th>Athlète</th><th>Afficher</th><th>WhatsApp</th><th>Conversation Claude</th><th>Capteurs</th></tr></thead><tbody data-draw="gerer-liste"></tbody></table></div>
+    </div>
+    <div class="ad-card" id="g-dates">
+      <h2 class="ad-h2">Dates importantes</h2>
+      <p class="ad-note">Une date ajoutée ici remonte dans « À signaler » pendant les 30 jours qui la précèdent. Les anniversaires viennent de TrainingPeaks.</p>
+      <form class="ad-date-form">
+        <input class="ad-input" type="date" name="quand" aria-label="Date" required>
+        <input class="ad-input" type="text" name="quoi" aria-label="Libellé" placeholder="Stage, bilan, test lactate…" required>
+        <select class="dash-select" data-draw="dates-athlete" data-source="athletes" aria-label="Athlète concerné"></select>
+        <button type="submit" class="ad-btn">Ajouter</button>
+      </form>
+      <ul class="ad-dates" data-draw="dates-liste" data-source="dates"></ul>
+    </div>
+  </section>
+</div>

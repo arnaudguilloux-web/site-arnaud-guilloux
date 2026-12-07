@@ -230,7 +230,7 @@ $slides = array_slice(gallery_items($c, 'athlete'), 0, 5); // carrousel Highligh
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e($base) ?>assets/style.css?v=99">
+<link rel="stylesheet" href="<?= e($base) ?>assets/style.css?v=101">
 <link rel="icon" href="<?= e($base) ?>assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="<?= e($base) ?>favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="<?= e($base) ?>assets/apple-touch-icon.png">
@@ -289,13 +289,18 @@ $slides = array_slice(gallery_items($c, 'athlete'), 0, 5); // carrousel Highligh
 </div>
 
 <?php
-/* Mon histoire : étapes datées (back office → L'Athlète → Mon histoire). Les 4 premières sont visibles, la suite se déplie. */
+/* Mon histoire : une étape par année, chaque texte ne parle que de son année (back office → L'Athlète → Mon histoire).
+   Les 4 premières sont visibles, la suite se déplie. */
 $story = array_values(array_filter(is_array($c['story'] ?? null) ? $c['story'] : [], static function ($s): bool {
     return is_array($s) && tr($s, 'title') !== '';
 }));
-$storyLi = static function (array $s): string {
-    return '<li><span class="story-year">' . e($s['year'] ?? '') . '</span><div><h3>' . e(tr($s, 'title')) . '</h3>'
-        . (tr($s, 'text') !== '' ? '<p>' . e(tr($s, 'text')) . '</p>' : '') . '</div></li>';
+$storyLi = static function (array $s) use ($base): string {
+    /* Photo facultative de l'étape (envoyée depuis le back office) */
+    $img   = trim((string) ($s['image'] ?? ''));
+    $photo = ($img !== '' && gallery_valid_image($img) && is_file(__DIR__ . '/' . $img))
+        ? '<img class="story-photo" src="' . e($base . $img) . '" alt="" loading="lazy">' : '';
+    return '<li' . ($photo !== '' ? ' class="has-photo"' : '') . '><span class="story-year">' . e($s['year'] ?? '') . '</span><div><h3>' . e(tr($s, 'title')) . '</h3>'
+        . (tr($s, 'text') !== '' ? '<p>' . e(tr($s, 'text')) . '</p>' : '') . '</div>' . $photo . '</li>';
 };
 $storyFirst = 4; ?>
 <?php if ($story): ?>

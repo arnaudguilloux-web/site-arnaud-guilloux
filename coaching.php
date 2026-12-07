@@ -72,7 +72,7 @@ $F = contact_strings($lang);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e($base) ?>assets/style.css?v=99">
+<link rel="stylesheet" href="<?= e($base) ?>assets/style.css?v=101">
 <link rel="icon" href="<?= e($base) ?>assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="<?= e($base) ?>favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="<?= e($base) ?>assets/apple-touch-icon.png">
@@ -143,9 +143,12 @@ $pmcSvg = is_file(__DIR__ . '/assets/img/pmc.svg') ? (string) file_get_contents(
         </ul>
         <a class="btn" href="<?= e($tpUrl) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($T['tp'] . ' — ' . $T['new_tab']) ?>"><?= e($T['tp']) ?></a>
       </div>
-      <a class="tp-shot" href="<?= e($tpUrl) ?>" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-        <img src="<?= e($base) ?>assets/img/trainingpeaks-coach.jpg" width="1200" height="917" alt="" loading="lazy">
-      </a>
+      <div class="tp-visual">
+        <img class="tp-logo" src="<?= e($base) ?>assets/img/trainingpeaks-logo.svg" width="200" height="24" alt="TrainingPeaks">
+        <a class="tp-shot" href="<?= e($tpUrl) ?>" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <img src="<?= e($base) ?>assets/img/trainingpeaks-coach.jpg" width="1200" height="917" alt="" loading="lazy">
+        </a>
+      </div>
     </div>
     <?php if ($pmcSvg !== ''): ?>
     <figure class="pmc-fig">
