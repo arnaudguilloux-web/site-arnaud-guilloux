@@ -29,6 +29,7 @@ Pas de tests ni de linter. Vérifier avec `php -l <fichier>` puis en ouvrant les
 - `data/dash/` (données, mots de passe hachés, réglages) n'est jamais versionné ni déployé.
 - `assets/dash/` : `lib.js`, `home.js`, `fiche.js`, `view.html` et `dash.css` sont repris de la page Claude d'origine (ne pas les réécrire à la main : les régénérer depuis la page) ; `shim.js` remplace le moteur de cette page (`dash.*`, `claude.use("db")`). Après modification, incrémenter `$v` dans `dashboard.php`.
 - La collecte vit hors du dépôt (`../athletes-dashboard` : `collect.py` puis `push_site.py`).
+- Bouton « Mettre à jour maintenant » (coach) : `dashboard.php?api=refresh` enregistre la demande dans `data/dash/refresh.json` ; `../athletes-dashboard/poll_refresh.py`, lancé toutes les 2 min par une tâche Windows, la lit via `dashboard_push.php` (`action=poll|start|done`) et lance la collecte.
 
 ## Contenu et données
 

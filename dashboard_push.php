@@ -24,6 +24,31 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !preg_match('/^[a-f0-9]{64}$/', $ha
     $fail(403, 'refusé');
 }
 
+/* Mise à jour demandée depuis le bouton du coach : l'ordinateur de la collecte (poll_refresh.py) demande s'il y a
+   une demande en attente (poll), signale qu'il commence (start) puis qu'il a fini (done, avec l'erreur éventuelle). */
+$action = (string) ($_POST['action'] ?? '');
+if ($action !== '') {
+    $r = dash_read('refresh.json');
+    $now = time();
+    if ($action === 'poll') {
+        $req = (int) ($r['req'] ?? 0);
+        echo json_encode(['ok' => true, 'pending' => $req > 0 && $req > (int) ($r['start'] ?? 0), 'req' => $req]);
+        exit;
+    }
+    if ($action === 'start') {
+        $r['start'] = $now;
+        $r['done'] = 0;
+        $r['error'] = '';
+    } elseif ($action === 'done') {
+        $r['done'] = $now;
+        $r['error'] = preg_match('/^.{0,300}/us', (string) ($_POST['error'] ?? ''), $m) ? $m[0] : '';
+    } else {
+        $fail(400, 'action inconnue');
+    }
+    echo json_encode(['ok' => dash_write('refresh.json', $r)]);
+    exit;
+}
+
 $name = (string) ($_POST['name'] ?? '');
 $file = $_FILES['f'] ?? null;
 if (!is_array($file) || ($file['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $file['tmp_name'])) {

@@ -158,6 +158,9 @@
 .dash-menu .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:44px}
 .dash-menu .ad-btn{background:transparent;border:0;color:rgb(255 255 255/.82);font:700 13px/1 var(--sans);padding:10px 12px;border-radius:var(--r-sm,6px);cursor:pointer}
 .dash-menu .ad-btn:hover,.dash-menu .ad-btn.is-on{background:rgb(255 255 255/.14);color:#fff}
+.dash-menu .dash-upd{font:500 12px/1.2 var(--sans);color:rgb(255 255 255/.85)}
+.dash-menu .dash-upd:empty{display:none}
+.dash-menu .ad-btn:disabled{opacity:.5;cursor:default}
 .dash-menu .dash-who{margin-left:auto;font:500 12px/1.2 var(--sans);color:rgb(255 255 255/.7)}
 .dash-menu form{margin:0}
 /* Connexion */

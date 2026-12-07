@@ -66,6 +66,33 @@ if (($_GET['api'] ?? '') === 'save') {
     exit;
 }
 
+if (($_GET['api'] ?? '') === 'refresh') {
+    /* Bouton « Mettre à jour maintenant » (coach) : POST enregistre la demande, GET donne l'état.
+       La collecte elle-même tourne sur l'ordinateur du coach (poll_refresh.py), qui interroge dashboard_push.php. */
+    header('Content-Type: application/json; charset=utf-8');
+    if ($user === null || $user['role'] !== 'coach') {
+        http_response_code(403);
+        exit('{"ok":false}');
+    }
+    session_write_close();
+    $r = dash_read('refresh.json');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!hash_equals($csrf, (string) ($_SERVER['HTTP_X_DASH_CSRF'] ?? ''))) {
+            http_response_code(400);
+            exit('{"ok":false}');
+        }
+        $pending = (int) ($r['req'] ?? 0) > (int) ($r['start'] ?? 0);
+        $running = (int) ($r['start'] ?? 0) > 0 && (int) ($r['done'] ?? 0) < (int) ($r['start'] ?? 0) && time() - (int) $r['start'] < 3600;
+        if (!$pending && !$running) {
+            $r = ['req' => time(), 'start' => 0, 'done' => 0, 'error' => ''];
+            dash_write('refresh.json', $r);
+        }
+    }
+    echo json_encode(['ok' => true, 'req' => (int) ($r['req'] ?? 0), 'start' => (int) ($r['start'] ?? 0), 'done' => (int) ($r['done'] ?? 0),
+        'error' => (string) ($r['error'] ?? ''), 'now' => time()], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 /* ---------- Connexion, première connexion, déconnexion ---------- */
 $flash = static function (string $msg, bool $err = false): void {
     $_SESSION['dash_flash'] = [$msg, $err];
@@ -153,7 +180,7 @@ $settings = ($c['settings'] ?? []);
 $legal = 'Éditeur : Arnaud Guilloux, Saint-Renan (29). Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix.';
 $tokenMail = ($user === null && $token !== '') ? dash_token_mail($token) : null;
 $first = isset($_GET['first']);
-$v = '3';   /* version des fichiers de assets/dash/ (cache) */
+$v = '4';   /* version des fichiers de assets/dash/ (cache) */
 ?>
 <!doctype html>
 <html lang="fr">
@@ -225,6 +252,10 @@ $v = '3';   /* version des fichiers de assets/dash/ (cache) */
   <button type="button" class="ad-btn" data-nav="gerer">Gérer les athlètes</button>
   <?php endif; ?>
   <button type="button" class="ad-btn" id="ad-refresh" title="Recharge les dernières données envoyées par la collecte TrainingPeaks">Actualiser</button>
+  <?php if ($coach): ?>
+  <button type="button" class="ad-btn" id="ad-update" title="Relance la collecte TrainingPeaks sur l'ordinateur d'Arnaud (il doit être allumé), puis l'envoi au site">Mettre à jour maintenant</button>
+  <span class="dash-upd" id="ad-update-state" role="status"></span>
+  <?php endif; ?>
   <span class="dash-who"><?= e($user['name'] !== '' ? $user['name'] : $user['email']) ?><?= $upd ? ' · données du ' . e(date('d/m à H\hi', $upd)) : '' ?></span>
   <form method="post" action="<?= e($page) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="logout"><button type="submit" class="ad-btn">Déconnexion</button></form>
 </div></nav>
@@ -238,6 +269,42 @@ $v = '3';   /* version des fichiers de assets/dash/ (cache) */
 <script src="<?= e($base) ?>assets/dash/lib.js?v=<?= $v ?>"></script>
 <script src="<?= e($base) ?>assets/dash/home.js?v=<?= $v ?>"></script>
 <script src="<?= e($base) ?>assets/dash/fiche.js?v=<?= $v ?>"></script>
+<?php if ($coach): ?>
+<script>
+(function () {
+  var btn = document.getElementById('ad-update'), out = document.getElementById('ad-update-state');
+  var url = <?= json_encode($page . '?api=refresh') ?>, timer = null, seen = 0;
+  function hm(t) { var d = new Date(t * 1000); return d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); }
+  function show(s) {
+    var pending = s.req > s.start, running = s.start > 0 && s.done < s.start && s.now - s.start < 3600;
+    btn.disabled = pending || running;
+    if (pending) {
+      out.textContent = 'Demandée à ' + hm(s.req) + (s.now - s.req > 600 ? ' : toujours en attente, l\'ordinateur est-il allumé ?' : ' : en attente de l\'ordinateur…');
+    } else if (running) {
+      out.textContent = 'Collecte en cours depuis ' + hm(s.start) + '…';
+    } else if (s.done && s.done >= s.start && s.start) {
+      if (seen && seen < s.done) { out.textContent = 'Terminée, rechargement…'; location.reload(); return false; }
+      out.textContent = s.error ? 'Échec à ' + hm(s.done) + ' : ' + s.error : (s.now - s.done < 3600 ? 'Mise à jour faite à ' + hm(s.done) : '');
+    } else { out.textContent = ''; }
+    seen = seen || s.now;
+    return pending || running;
+  }
+  function poll() {
+    fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
+      clearTimeout(timer);
+      if (show(s)) timer = setTimeout(poll, 15000);
+    }).catch(function () { timer = setTimeout(poll, 30000); });
+  }
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-Dash-Csrf': window.DASH_CFG.csrf } })
+      .then(function (r) { return r.json(); }).then(function (s) { seen = s.now; if (show(s)) timer = setTimeout(poll, 15000); })
+      .catch(function () { btn.disabled = false; out.textContent = 'Demande impossible, réessayez.'; });
+  });
+  poll();
+})();
+</script>
+<?php endif; ?>
 <?php endif; ?>
 
 <?= site_footer($legal, $settings, $lang) ?>
