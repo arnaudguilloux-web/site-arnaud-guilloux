@@ -1,5 +1,5 @@
 (function () {
-  const A = window.AD, h = A.h, C = dash.colors;
+  const A = window.AD, h = A.h, C = A.colors;
   const SPORT = {swim: "Natation", bike: "Vélo", run: "Course à pied", all: "Tous sports"};
   const WINS = [["All time", C[0]], ["12 mois", C[1]], ["90 j", C[2]]];
   const me = () => (A.by("athletes").get(A.sel()) || [])[0];
@@ -13,6 +13,7 @@
     sel.value = String(A.sel() || "");
     sel.onchange = () => A.open(sel.value);
   });
+  dash.draw("fiche-portrait", (el) => { const r = A.ready(el, ["athletes"]) && me(); if (r) A.portrait(el, r); });
   dash.draw("fiche-nom", (el) => { const r = A.ready(el, ["athletes"]) && me(); if (r) el.textContent = r.name; });
   dash.draw("fiche-meta", (el) => {
     const r = A.ready(el, ["athletes"]) && me();

@@ -6,12 +6,17 @@
   const rf = document.getElementById("ad-refresh");
   if (rf) rf.addEventListener("click", () => { rf.textContent = "Actualisation…"; rf.disabled = true; window.location.reload(); });
   document.querySelectorAll("select[data-param]").forEach((s) => s.addEventListener("change", () => dash.setParams({[s.dataset.param]: s.value})));
+  // Commentaires des rubriques : masqués, ouverts par le « i » en face du titre
+  document.querySelectorAll("[data-info]").forEach((b) => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open));
+    document.querySelectorAll("[id='" + b.dataset.info + "']").forEach((e) => { e.hidden = !open; });
+  }));
   dash.onData(() => {
     const p = dash.params();
     const view = p.view === "gerer" ? "gerer" : p.athlete ? "fiche" : "accueil";
     document.querySelectorAll("[data-view]").forEach((s) => { s.hidden = s.dataset.view !== view; });
     document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("is-on", b.dataset.nav === view));
-    document.querySelectorAll(".ad").forEach((e) => e.style.setProperty("--ad-accent", dash.colors[0]));
     document.querySelectorAll("select[data-param]").forEach((s) => { const v = p[s.dataset.param]; if (document.activeElement !== s && v !== null && v !== undefined) s.value = v; });
   });
 
@@ -47,6 +52,15 @@
   const DISTS = ["5 km", "10 km", "Semi-marathon", "Marathon", "S", "M", "Half / 70.3", "Ironman"];
   const distOf = (d, r) => { const m = d && d.dists ? d.dists[String(r.eid)] : undefined; return String(m !== undefined && m !== null ? m : r.dist || "").trim(); };
 
+  dash.draw("salut", (el) => { const t = new Date().getHours(); el.textContent = t >= 18 || t < 5 ? "Bonsoir" : "Bonjour"; });
+  dash.draw("reacteur", (el) => {
+    if (!A.ready(el, ["athletes", "days"])) return;
+    const wk = dash.params().sem === "prev" ? "prev" : "cur", days = A.by("days");
+    A.reactor(el, A.visible().map((r) => {
+      const s = (days.get(+r.a) || []).filter((x) => x.wk === wk && x.score !== null && x.score !== undefined && x.score !== "").sort((x, y) => x.dow - y.dow);
+      return {a: r.a, name: r.name, score: s.length ? +s[s.length - 1].score : null};
+    }));
+  });
   dash.draw("n-athletes", (el) => { if (A.ready(el, ["athletes"])) el.textContent = A.visible().length; });
   dash.draw("n-retest", (el) => { if (A.ready(el, ["athletes"])) el.textContent = A.visible().filter((r) => r.retest).length; });
   dash.draw("n-alertes", (el) => {
@@ -93,7 +107,7 @@
       const pf = prefs.get(String(r.a)) || {}, wa = A.wa(pf.wa);
       const age = r.last_act_age;
       return h("div", {class: "ad-row ad-edge-" + tone},
-        h("div", {class: "ad-cell ad-name"}, (/^dashboard\.php\?photo=\d+$/.test(r.photo || "") ? h("img", {class: "ad-avatar ad-photo", src: r.photo, alt: "", loading: "lazy", width: "40", height: "40"}) : h("span", {class: "ad-avatar", "aria-hidden": "true", text: A.initials(r.name)})), h("div", {class: "ad-namebox"}, nameBtn(r.a, r.name),
+        h("div", {class: "ad-cell ad-name"}, A.face(r), h("div", {class: "ad-namebox"}, nameBtn(r.a, r.name),
           h("div", {class: "ad-sub", text: r.phase + (age === null || age === undefined ? "" : age === 0 ? " · séance aujourd'hui" : " · dernière séance il y a " + age + " j")}))),
         h("div", {class: "ad-cell ad-exec"}, A.spark(d, tone), h("span", {class: "ad-score ad-tone-" + tone, text: score === null ? "—" : score})),
         h("div", {class: "ad-cell"}, h("div", {text: A.n(sum("tss_a")) + " / " + A.n(sum("tss_p")) + " TSS"}), h("div", {class: "ad-sub", text: A.hours(sum("h_a")) + " / " + A.hours(sum("h_p"))}), A.meter(sum("tss_a"), sum("tss_p"))),

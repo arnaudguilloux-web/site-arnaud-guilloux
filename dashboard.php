@@ -180,7 +180,7 @@ $settings = ($c['settings'] ?? []);
 $legal = 'Éditeur : Arnaud Guilloux, Saint-Renan (29). Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix.';
 $tokenMail = ($user === null && $token !== '') ? dash_token_mail($token) : null;
 $first = isset($_GET['first']);
-$v = '4';   /* version des fichiers de assets/dash/ (cache) */
+$v = '5';   /* version des fichiers de assets/dash/ (cache) */
 ?>
 <!doctype html>
 <html lang="fr">
@@ -199,7 +199,7 @@ $v = '4';   /* version des fichiers de assets/dash/ (cache) */
 <link rel="icon" href="<?= e($base) ?>favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="<?= e($base) ?>assets/apple-touch-icon.png">
 </head>
-<body>
+<body class="dash-hud">
 <?= site_header($lang, $home, $self, $c, 'dashboard') ?>
 
 <?php if ($user === null): ?>

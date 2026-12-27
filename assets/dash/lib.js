@@ -34,6 +34,11 @@
   A.tone = (score) => (score === null || score === undefined ? "none" : score >= 90 ? "ok" : score >= 70 ? "warn" : "bad");
   A.toneColor = (t) => (t === "ok" ? "var(--color-ok)" : t === "warn" ? "var(--color-warn)" : t === "bad" ? "var(--color-bad)" : "var(--color-fg-muted)");
 
+  // Couleurs des séries, choisies pour le fond sombre et dans un ordre fixe
+  A.colors = ["#1fa3cc", "#d97a2b", "#8f7cf0", "#2f9e73", "#d6588f", "#a88a1c"];
+  A.photo = (r) => (/^(\/_blob\/[\w-]+|dashboard\.php\?photo=\d+)$/.test(r.photo || "") ? r.photo : null);
+  A.face = (r) => (A.photo(r) ? A.h("img", {class: "ad-avatar ad-photo", src: A.photo(r), alt: "", loading: "lazy", width: "42", height: "42"}) : A.h("span", {class: "ad-avatar", "aria-hidden": "true", text: A.initials(r.name)}));
+
   A.h = (tag, props, ...kids) => {
     const e = document.createElement(tag);
     for (const k in props || {}) {
@@ -180,5 +185,56 @@
       g.append("circle").attr("cx", x(+last.dow)).attr("cy", y(+last.score)).attr("r", 3).style("fill", A.toneColor(tone));
     }
     return svg;
+  };
+
+  const ring = (r0, r1, a0, a1) => d3.arc()({innerRadius: r0, outerRadius: r1, startAngle: a0, endAngle: a1});
+  const TAU = 2 * Math.PI;
+  const ticks = (g, n, r0, r1, every) => { for (let i = 0; i < n; i++) { const a = (i / n) * TAU, big = i % every === 0; g.append("line").attr("x1", Math.sin(a) * (big ? r0 - 5 : r0)).attr("y1", -Math.cos(a) * (big ? r0 - 5 : r0)).attr("x2", Math.sin(a) * r1).attr("y2", -Math.cos(a) * r1).style("stroke", "#4fd8ff").style("stroke-width", big ? 2 : 1).style("opacity", big ? 0.9 : 0.4); } };
+
+  // Réacteur : un segment par athlète, moyenne au centre. rows = [{a, name, score}]
+  A.reactor = (el, rows) => {
+    const L = rows.slice().sort((x, y) => (y.score === null ? -1 : y.score) - (x.score === null ? -1 : x.score) || String(x.name).localeCompare(String(y.name)));
+    const noted = L.filter((r) => r.score !== null), mean = noted.length ? Math.round(d3.mean(noted, (r) => r.score)) : null;
+    const svg = d3.create("svg").attr("viewBox", "-200 -200 400 400").attr("role", "img").attr("aria-label", "Exécution de la semaine, moyenne " + (mean === null ? "non disponible" : mean + " sur 100") + " : " + L.map((r) => r.name + " " + (r.score === null ? "sans note" : r.score)).join(", "));
+    const glow = svg.append("defs").append("radialGradient").attr("id", "ad-glow");
+    [["0%", "#eafcff", 0.5], ["38%", "#5fdcff", 0.34], ["75%", "#1c8fb8", 0.16], ["100%", "#1c8fb8", 0]].forEach(([o, c, a]) => glow.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", a));
+    ticks(svg.append("g").attr("class", "ad-spin"), 120, 188, 196, 10);
+    const arcs = svg.append("g").attr("class", "ad-spin is-back");
+    [[0.1, 1.7], [2.2, 3.5], [4.1, 5.9]].forEach(([a, b]) => arcs.append("path").attr("d", ring(178, 180, a, b)).style("fill", "#4fd8ff").style("opacity", 0.8));
+    const step = TAU / Math.max(1, L.length), gap = Math.min(0.035, step * 0.2);
+    const num = (t, s) => { big.text(t); small.text(s); };
+    const idle = () => { big.style("font-size", null); num(mean === null ? "—" : mean, "exécution moyenne"); };
+    L.forEach((r, i) => {
+      const a0 = i * step + gap / 2, a1 = (i + 1) * step - gap / 2, c = r.score === null ? "#2b5468" : A.toneColor(A.tone(r.score));
+      const g = svg.append("g").attr("class", "ad-seg");
+      g.append("path").attr("d", ring(134, 172, a0, a1)).style("fill", c).style("opacity", 0.2);
+      g.append("path").attr("d", ring(134, 134 + 38 * (r.score === null ? 0 : Math.max(0.06, Math.min(1, r.score / 100))), a0, a1)).style("fill", c);
+      g.on("pointerenter", () => { big.style("font-size", "46px"); num(r.score === null ? "—" : r.score, r.name); }).on("pointerleave", idle).on("click", () => A.open(r.a));
+    });
+    svg.append("circle").attr("r", 126).style("fill", "none").style("stroke", "#4fd8ff").style("stroke-width", 1.5).style("opacity", 0.7);
+    // bobines du cœur
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      svg.append("path").attr("d", ring(100, 119, a + 0.07, a + TAU / 10 - 0.07)).style("fill", "#0f4a61").style("stroke", "#4fd8ff").style("stroke-width", 1).style("stroke-opacity", 0.6);
+      svg.append("path").attr("d", ring(107, 112, a + 0.14, a + TAU / 10 - 0.14)).style("fill", "#c9f5ff");
+    }
+    svg.append("circle").attr("r", 124).attr("class", "ad-pulse").style("fill", "url(#ad-glow)").style("pointer-events", "none");
+    svg.append("circle").attr("r", 92).style("fill", "#06202c").style("fill-opacity", 0.72).style("stroke", "#9beaff").style("stroke-width", 2);
+    const big = svg.append("text").attr("class", "ad-core-n").attr("text-anchor", "middle").attr("y", 14), small = svg.append("text").attr("class", "ad-core-t").attr("text-anchor", "middle").attr("y", 42);
+    idle();
+    el.replaceChildren(svg.node());
+  };
+
+  // Portrait de la fiche : photo et deux jauges circulaires
+  A.portrait = (el, r) => {
+    const v = (x) => (x === null || x === undefined || x === "" ? null : Math.max(0, Math.min(100, +x)));
+    const ex = v(r.score), co = v(r.conf);
+    const svg = d3.create("svg").attr("viewBox", "-88 -88 176 176").attr("role", "img").attr("aria-label", "Exécution de la semaine : " + (ex === null ? "sans note" : ex + " sur 100") + ". Confiance des données : " + (co === null ? "inconnue" : co + " %"));
+    ticks(svg.append("g").attr("class", "ad-spin"), 60, 82, 87, 5);
+    [[ex, A.tone(ex), 69, 77], [co, A.confTone(co), 59, 65]].forEach(([p, t, r0, r1]) => {
+      svg.append("path").attr("d", ring(r0, r1, 0, TAU)).style("fill", "#12303f");
+      if (p !== null) svg.append("path").attr("d", ring(r0, r1, 0, (p / 100) * TAU)).style("fill", A.toneColor(t));
+    });
+    el.replaceChildren(svg.node(), A.face(r));
   };
 })();
